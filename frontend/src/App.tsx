@@ -8,14 +8,15 @@ import Dashboard from './components/Dashboard';
 import Quiz from './components/Quiz';
 import Recommendations from './components/Recommendations';
 import ProtectedRoute from './components/ProtectedRoute';
+import ForgotPassword from './components/ForgotPassword';
 
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#1976d2',
+      main: '#000000',
     },
     secondary: {
-      main: '#dc004e',
+      main: '#ffffff',
     },
   },
 });
@@ -30,6 +31,10 @@ function AppRoutes() {
         element={
           isAuthenticated ? <Navigate to="/dashboard" replace /> : <AuthPage />
         } 
+      />
+      <Route 
+        path="/forgot-password" 
+        element={<ForgotPassword />} 
       />
       <Route 
         path="/dashboard" 

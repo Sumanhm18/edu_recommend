@@ -89,13 +89,26 @@ const Login: React.FC<LoginProps> = ({ onSwitchToRegister }) => {
                 autoComplete="current-password"
                 placeholder="Enter your password"
               />
+              <Box textAlign="right" sx={{ mt: 1 }}>
+                <Link
+                  component="button"
+                  variant="body2"
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/forgot-password');
+                  }}
+                >
+                  Forgot Password?
+                </Link>
+              </Box>
               <Button
                 type="submit"
                 fullWidth
                 variant="contained"
                 size="large"
                 disabled={loading}
-                sx={{ mt: 3, mb: 2 }}
+                sx={{ mt: 2, mb: 2 }}
               >
                 {loading ? <CircularProgress size={24} /> : 'Login'}
               </Button>

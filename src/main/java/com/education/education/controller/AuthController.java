@@ -262,6 +262,81 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody OtpRequestDto request) {
+        try {
+            String email = request.getEmail();
+
+            // Validate email format
+            if (!otpService.isValidEmail(email)) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "Invalid email format"));
+            }
+
+            // Check if user exists
+            User user = userService.findByEmail(email);
+            if (user == null) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "No account found with this email"));
+            }
+
+            // Send OTP for password reset
+            boolean sent = otpService.sendOtp(email);
+
+            if (sent) {
+                return ResponseEntity.ok(Map.of(
+                        "success", true,
+                        "message", "Password reset OTP sent to " + email));
+            } else {
+                return ResponseEntity.internalServerError()
+                        .body(Map.of("success", false, "message", "Failed to send OTP"));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("success", false, "message", "Internal server error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> request) {
+        try {
+            String email = request.get("email");
+            String otp = request.get("otp");
+            String newPassword = request.get("newPassword");
+
+            // Validate inputs
+            if (email == null || otp == null || newPassword == null) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "Email, OTP, and new password are required"));
+            }
+
+            // Verify OTP
+            boolean isValidOtp = otpService.validateOtp(email, otp);
+            if (!isValidOtp) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "Invalid or expired OTP"));
+            }
+
+            // Get user
+            User user = userService.findByEmail(email);
+            if (user == null) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "User not found"));
+            }
+
+            // Update password
+            userService.updatePassword(user, newPassword);
+
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Password reset successful"));
+
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("success", false, "message", "Failed to reset password: " + e.getMessage()));
+        }
+    }
+
     @GetMapping("/test")
     public ResponseEntity<?> test() {
         Map<String, Object> response = new HashMap<>();

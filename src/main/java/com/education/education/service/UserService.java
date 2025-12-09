@@ -126,4 +126,9 @@ public class UserService {
         }
         return passwordEncoder.matches(rawPassword, user.getPassword());
     }
+
+    public void updatePassword(User user, String newPassword) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
 }
